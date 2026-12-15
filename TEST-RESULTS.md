@@ -1,19 +1,21 @@
-# Verification — v2.0
-Performed in creation environment:
-- 9 Node regression tests: roster/template, v1 backup migration, v2 round trip, invalid backups, timeline parser, economy math, combat math, coaching, fixture-based API normalization.
-- TypeScript `tsc --noEmit` for typed model/helper module.
-- JSX syntax checked using installed TypeScript transpiler; JavaScript core syntax checked using Node.
-- ZIP structure and workflow inclusion inspected.
+# v3.0 verification
 
-Not verified: npm dependency installation (DNS EAI_AGAIN), Vite production build, browser runtime, PWA installation/offline reload, real IndexedDB persistence/migration, visual/mobile rendering, live AoE4 World API/CORS, audio in browser. No GitHub deployment performed. GitHub Actions will run install, regression tests, typecheck and build before publishing. The tests do not certify UI behavior or API compatibility.
+- `npm test`: 20/20 passed (9 original and 11 new). Includes v1/v2 migration, v3 round trip, invalid backup rejection, scoring, 625 matrix cells, filters, army calculations, guide response fixture, World response fixture, scenario coverage and tree transitions.
+- `npm run typecheck`: passed (existing models.ts only; not full JSX type safety).
+- TypeScript AST syntax parse: 21 JS/JSX/TS source files, zero diagnostics. Static check only, not a production build.
+- npm registry `npm ping`: failed EAI_AGAIN DNS. No dependency install or real browser test performed.
+- Production build, external APIs, PWA service worker update, IndexedDB migration on device, offline reopen, and UI verification pending.
 
-## Browser acceptance checklist after deployment
-- Open application; verify all 13 navigation pages, all 25 civs, mobile menu and 5 themes.
-- Create/edit/delete a match; enter zero TC idle; refresh and check persistence. Review D3 analytics.
-- Save a build, start/pause/resume timer, check steps, save attempt. Toggle sound; verify cue while active.
-- Complete quiz, log drill, save matchup/map note, mark lesson; reload.
-- Export v2 backup. Import a v1 backup; compare counts and content; restore v2 backup. Reject malformed backup without changing data.
-- Change worker allocation and duel stats; compare values to regression fixtures.
-- Search real player, fetch public ranked games, preview and import twice; verify no duplicates. Handle CORS/network errors without data loss. Fetch individual unit JSON and verify against explorer.
-- Load HTTPS build once, confirm service worker ready, install, disable network and reopen. Core pages and local edits should work. Reconnect for API.
-- Check on Android portrait and desktop. Test keyboard focus, reduced-motion preference, and text contrast. No automated accessibility audit was run.
+## Acceptance checks after deploy
+1. Export original backup, upgrade at same URL; confirm existing matches, notes, units, attempts and settings.
+2. Assess one skill, refresh and verify it remains; unassessed skills show unknown.
+3. Save a sourced build, open timed trainer, finish and save attempt.
+4. Complete decision and branch scenarios; confirm history and mastery.
+5. Compare two armies and adjust counts/bonus; check resource totals.
+6. Filter matrix, open a cell, confirm match count and sample threshold.
+7. Set a hotkey, start prompt, press assigned key; verify response history.
+8. Add a replay observation and confirm timeline and strategic coach.
+9. Fetch public stats; save source-linked benchmark, verify comparison.
+10. Toggle dashboard widgets, change theme and civilization; verify state on refresh.
+11. Export v3 JSON; restore only after backing up. Verify all new fields persist.
+12. Close older PWA clients, reopen latest version, then go offline and reload. Test mobile layout and installation. APIs should fail gracefully when offline.
