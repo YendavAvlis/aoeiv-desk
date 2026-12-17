@@ -1,21 +1,23 @@
-# v3.0 verification
+# Training Desk 4.0 verification
 
-- `npm test`: 20/20 passed (9 original and 11 new). Includes v1/v2 migration, v3 round trip, invalid backup rejection, scoring, 625 matrix cells, filters, army calculations, guide response fixture, World response fixture, scenario coverage and tree transitions.
-- `npm run typecheck`: passed (existing models.ts only; not full JSX type safety).
-- TypeScript AST syntax parse: 21 JS/JSX/TS source files, zero diagnostics. Static check only, not a production build.
-- npm registry `npm ping`: failed EAI_AGAIN DNS. No dependency install or real browser test performed.
-- Production build, external APIs, PWA service worker update, IndexedDB migration on device, offline reopen, and UI verification pending.
+Tested on 17 December 2026 with a clean install on Node 22.24.0, Vite 6.1.0 and Chromium. All browser records were generated test data. The public deployment and the owner's personal device are separate environments.
 
-## Acceptance checks after deploy
-1. Export original backup, upgrade at same URL; confirm existing matches, notes, units, attempts and settings.
-2. Assess one skill, refresh and verify it remains; unassessed skills show unknown.
-3. Save a sourced build, open timed trainer, finish and save attempt.
-4. Complete decision and branch scenarios; confirm history and mastery.
-5. Compare two armies and adjust counts/bonus; check resource totals.
-6. Filter matrix, open a cell, confirm match count and sample threshold.
-7. Set a hotkey, start prompt, press assigned key; verify response history.
-8. Add a replay observation and confirm timeline and strategic coach.
-9. Fetch public stats; save source-linked benchmark, verify comparison.
-10. Toggle dashboard widgets, change theme and civilization; verify state on refresh.
-11. Export v3 JSON; restore only after backing up. Verify all new fields persist.
-12. Close older PWA clients, reopen latest version, then go offline and reload. Test mobile layout and installation. APIs should fail gracefully when offline.
+| Check | Outcome |
+| --- | --- |
+| npm ci | Passed using the committed lockfile |
+| npm test | 39 passed, zero failures |
+| npm run typecheck | Passed for TypeScript model files |
+| npm run build | Passed including relative assets and the generated service worker |
+| v3.0 upgrade | Logged a drill in a v3.0 production build, reloaded, replaced the site at the same URL with v4.0 and checked the drill, pre-upgrade recovery snapshot and offline reload |
+| Navigation | All 25 screens rendered at 320, 375, 800 and 1380 CSS pixels with no horizontal document overflow |
+| Coaching | Logged loss and linked scouting mistake carried the skill and opponent from the dashboard into practice |
+| Weekly plan | Generated sessions and logged a completed goal with the correct slot |
+| Decisions | Completed both stages of a Micro scenario and opened the quick scenario trainer |
+| Build trainer | Disabled pre-start marking, created timed steps with worker targets, entered focus mode, paused, reloaded, resumed and saved a timing report |
+| Reference and economy | Checked an older build warning, filtered patch changes, compared civilizations, opened a unit in economy, added a queue, applied staffing and saved a plan |
+| Recovery | Exported a v4 backup, rejected malformed import, restored a valid file, recovered a checkpoint and detected a stale second tab |
+| Offline | Reloaded the installed service worker cache under a project subpath with the network disabled and searched the technology tree |
+
+The unit suite covers the previous logic plus migration, sample limits, score accuracy, replay deduplication, match ordering, timers, allocation validation, cross-civilization budget reservations, every reference tree and branch coverage for all seven skills. Earlier tests were updated for the v4 schema and the distinction between an individual score and an overall mastery score.
+
+Not verified on physical phones, native home-screen installation, speech output, background audio delivery, browser-specific screen wake behaviour or third-party service uptime. Catalogue and patch comparisons are snapshots. Special training batches and modifiers may need manual adjustment.
