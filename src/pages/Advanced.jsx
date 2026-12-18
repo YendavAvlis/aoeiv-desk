@@ -1,8 +1,11 @@
+import Community from './Community'
+import { openings } from '../openings'
+import { parseBuild } from '../rehearsal'
 import { recent } from '../training'
 import React, { useState, useEffect, useRef } from 'react'
 import * as d3 from 'd3'
 import { SKILLS } from '../data'
-import { names, uid, day, parseTime, parseSteps, fmt, winrate } from '../core'
+import { names, uid, day, parseTime, fmt, winrate } from '../core'
 import {
   mastery,
   matrix,
@@ -10,8 +13,6 @@ import {
   armyDps,
   scenarios,
   categories,
-  codes,
-  guideList,
   worldStats,
   hotkeyDefaults,
   decisionTree,
@@ -318,58 +319,34 @@ export function Decisions({ initial = 'All' }) {
 export function Library({ go }) {
   const s = useData(),
     change = useChange(),
-    [list, L] = useState([]),
     [status, T] = useState(''),
-    [busy, B] = useState(false),
     [cat, K] = useState('All')
-  async function fetchGuides() {
-    B(true)
-    L([])
-    try {
-      if (!codes[s.civ]) throw Error('API civilization code not verified; use the source website')
-      const r = await fetch('https://aoe4guides.com/api/builds?civ=' + codes[s.civ], {
-        signal: AbortSignal.timeout(15000),
-      })
-      if (!r.ok) throw Error('HTTP ' + r.status)
-      L(guideList(await r.json()).slice(0, 10))
-      T('Community guides · check author and patch before use.')
-    } catch (e) {
-      T(e.message + ' — use the source link or manual import.')
-    } finally {
-      B(false)
-    }
-  }
+  const orders = openings(s.civ)
   return (
     <>
-      <Grid>
-        <C
-          title="Community build order discovery"
-          sub={s.civ + ' · source-linked, not automatically certified professional'}
-        >
-          <Btn disabled={busy} onClick={fetchGuides}>
-            {busy ? 'Loading…' : 'Fetch up to 10 community guides'}
-          </Btn>
-          <p>{external('https://aoe4guides.com/', 'Browse all civilizations on AoE4 Guides')}</p>
-          <p>{status}</p>
-          {list.map((x) => (
-            <div className="strategy-tile" key={x.id}>
-              <b>{x.title}</b>
-              <p>
-                {x.author} · {x.patch}
-              </p>
-              <p>{external('https://aoe4guides.com/api/builds/' + x.id, 'Original guide JSON')}</p>
-            </div>
+      <C
+        title={s.civ + ' · ready to practise'}
+        sub="Five built-in land openings are available offline. Choose one to start the timer."
+      >
+        <div className="toolbar">
+          {orders.map((x) => (
+            <Btn key={x.id} secondary onClick={() => go('Build orders', { buildId: x.id })}>
+              {x.category} · {x.title}
+            </Btn>
           ))}
-        </C>
+        </div>
+      </C>
+      <Grid>
+        <Community go={go} />
         <C
           title="Save a patch-specific opening"
-          sub="Copy verified instructions into the timed trainer; retain source attribution."
+          sub="Enter your own timed steps and keep a link to the source."
         >
           <form
             onSubmit={(e) => {
               const f = form(e)
               try {
-                const steps = parseSteps(f.steps)
+                const steps = parseBuild(f.steps)
                 add(change, 'builds', {
                   ...rec(s),
                   title: f.title.trim(),
@@ -401,6 +378,7 @@ export function Library({ go }) {
               <textarea name="steps" required rows="6" placeholder="0:00 | Your verified opening step" />
             </Field>
             <button>Save guide</button>
+            <div role="status">{status}</div>
           </form>
           <Btn secondary onClick={() => go('Build orders')}>
             Open timed trainer
@@ -408,16 +386,28 @@ export function Library({ go }) {
         </C>
       </Grid>
       <C title="Your offline guide library">
-        <Select items={['All', ...categories]} value={cat} onChange={(e) => K(e.target.value)} />
+        <Select
+          aria-label="Filter by category"
+          items={[
+            'All',
+            ...new Set([
+              ...categories,
+              'Community',
+              ...s.builds.filter((x) => x.civ === s.civ).map((x) => x.category || 'Uncategorized'),
+            ]),
+          ]}
+          value={cat}
+          onChange={(e) => K(e.target.value)}
+        />
         <Table
           headers={['Title', 'Category', 'Patch', 'Source', 'Train']}
           rows={s.builds
-            .filter((x) => x.civ === s.civ && (cat === 'All' || x.category === cat))
+            .filter((x) => x.civ === s.civ && (cat === 'All' || (x.category || 'Uncategorized') === cat))
             .map((x) => [
               x.title,
               x.category || 'Uncategorized',
               x.patch,
-              external(x.source, 'Guide') || '—',
+              external(x.source, x.author || 'Guide') || '—',
               <Btn secondary onClick={() => go('Build orders', { buildId: x.id })}>
                 Rehearse
               </Btn>,

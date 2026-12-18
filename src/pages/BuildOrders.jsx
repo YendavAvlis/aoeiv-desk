@@ -1,4 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react'
+import { openings, presetFor } from '../openings'
+import { recommend } from '../openingCoach'
+import { OpeningLibrary, OpeningBrief, Favorite, splitText } from './OpeningLibrary'
+import React, { useEffect, useRef, useState, useMemo } from 'react'
 import { Maximize2, Minimize2, Play, Pause, Check, RotateCcw, ChevronRight } from 'lucide-react'
 import { uid, fmt, parseTime } from '../core'
 import {
@@ -17,7 +20,11 @@ import { useData, useChange, C, Grid, Field, Btn, Table, external, form } from '
 function Report({ record }) {
   const { rows, hit, score, miss } = timingReport(record)
   return (
-    <C title="Timing report" sub={record.title + ' · ' + record.date + ' · ' + fmt(record.seconds)}>
+    <C
+      className="report-card"
+      title="Timing report"
+      sub={record.title + ' · ' + record.date + ' · ' + fmt(record.seconds)}
+    >
       {rows.length ? (
         <>
           <div className="between">
@@ -98,8 +105,13 @@ export default function BuildOrders({ go, context }) {
   const s = useData(),
     change = useChange(),
     saved = s.drafts[s.civ],
-    builds = [template(s.civ), ...s.builds.filter((b) => b.civ === s.civ)]
-  const [id, I] = useState(saved?.buildId || context.buildId || 'template'),
+    presets = openings(s.civ),
+    customs = s.builds.filter((b) => b.civ === s.civ),
+    builds = [...presets, ...customs, template(s.civ)]
+  const [enemy, setEnemy] = useState(context.enemy || '')
+  const rec = useMemo(() => recommend(s, enemy), [s, enemy])
+  const favorite = s.favoriteBuilds.find((id) => builds.some((x) => x.id === id))
+  const [id, I] = useState(saved?.buildId || context.buildId || favorite || rec.build.id),
     [now, N] = useState(Date.now),
     [full, F] = useState(false),
     [edit, X] = useState(null),
@@ -108,6 +120,17 @@ export default function BuildOrders({ go, context }) {
     [editMsg, T] = useState('')
   const [assigned, Assign] = useState(context.slotId || '')
   const b = builds.find((z) => z.id === (saved?.buildId || id)) || builds[0]
+  const original = presetFor(s.civ, b.id)
+  const protectedBuild = !!original || b.id === 'template'
+  const editor = useRef(null)
+  function startEdit(value) {
+    X(value)
+    T('')
+    requestAnimationFrame(() => {
+      editor.current?.scrollIntoView({ block: 'center' })
+      editor.current?.querySelector('input')?.focus({ preventScroll: true })
+    })
+  }
   const d = saved || {
     ...blank(),
     buildId: b.id,
@@ -123,7 +146,7 @@ export default function BuildOrders({ go, context }) {
     next = b.steps.find((_, i) => i > idx && d.marks[i] == null)
   const diff = step ? sec - parseTime(step.time) : 0
   const history = recent(s.attempts.filter((x) => x.civ === s.civ)),
-    record = history.find((x) => x.id === report) || history[0]
+    record = history.find((x) => x.id === report) || history.find((x) => x.buildId === b.id)
   const root = useRef(null),
     sound = useRef(null),
     spoken = useRef(-1),
@@ -137,16 +160,20 @@ export default function BuildOrders({ go, context }) {
     return { ...x, drafts }
   }
   function reset() {
-    change(clear)
+    if (saved) change(clear)
     spoken.current = -1
     window.speechSynthesis?.cancel()
     M('')
   }
   function choose(buildId) {
+    if (buildId === b.id) return
     if (saved && !confirm('Discard the current rehearsal and switch builds?')) return
     reset()
     I(buildId)
     X(null)
+    T('')
+    R('')
+    if (window.matchMedia('(max-width:1050px)').matches) window.scrollTo(0, 0)
   }
   function mark(i) {
     if (!running) return
@@ -300,13 +327,22 @@ export default function BuildOrders({ go, context }) {
   return (
     <>
       <div className="buildgrid">
-        <div className="stack">
+        <div className="stack build-main">
           <div className={'trainer ' + (full ? 'immersive' : '')} ref={root}>
             <div className="training-inner">
               <div className="between">
-                <b>
-                  {s.civ} · {b.title}
-                </b>
+                {full ? (
+                  <b>
+                    {s.civ} · {b.title}
+                  </b>
+                ) : (
+                  <div>
+                    <small className="opening-kicker">
+                      {s.civ} · {original?.category || (protectedBuild ? 'Template' : 'My builds')}
+                    </small>
+                    <h2>Build order trainer</h2>
+                  </div>
+                )}
                 <button
                   className="iconbtn"
                   aria-label={full ? 'Exit full screen' : 'Full screen'}
@@ -317,25 +353,55 @@ export default function BuildOrders({ go, context }) {
               </div>
               {!full && (
                 <>
-                  <Field label="Build">
-                    <select value={b.id} onChange={(e) => choose(e.target.value)}>
-                      {builds.map((x) => (
-                        <option value={x.id} key={x.id}>
-                          {x.title}
-                        </option>
-                      ))}
-                    </select>
-                  </Field>
-                  <small>
-                    {b.patch || 'Unversioned'}{' '}
-                    {b.id !== 'template' && ' · ' + compareTag(b.patch, s.patch)}{' '}
-                    {external(b.source, 'Guide')}
-                  </small>
-                  {saved && context.buildId && context.buildId !== b.id && (
-                    <Btn secondary onClick={() => choose(context.buildId)}>
-                      Switch to requested guide
-                    </Btn>
-                  )}
+                  <div className="build-label">
+                    <div className="build-picker">
+                      <select aria-label="Build" value={b.id} onChange={(e) => choose(e.target.value)}>
+                        <optgroup label="Built in">
+                          {presets.map((x) => (
+                            <option key={x.id} value={x.id}>
+                              {x.category} · {x.title}
+                            </option>
+                          ))}
+                        </optgroup>
+                        {customs.length > 0 && (
+                          <optgroup label="My builds">
+                            {customs.map((x) => (
+                              <option key={x.id} value={x.id}>
+                                {x.title}
+                              </option>
+                            ))}
+                          </optgroup>
+                        )}
+                        <option value="template">Opening fundamentals · template</option>
+                      </select>
+                      <Favorite b={b} trainer />
+                    </div>
+                    <small className="build-status">
+                      {b.patch || 'Unversioned'}
+                      {b.id !== 'template' && (
+                        <span
+                          className={compareTag(b.patch, s.patch) === 'Matching patch' ? '' : 'caution'}
+                        >
+                          {compareTag(b.patch, s.patch)}
+                        </span>
+                      )}
+                      {external(b.source, original && !b.credit ? 'Game data' : b.author || 'Guide')}
+                    </small>
+                    {original && (
+                      <small>
+                        {original.credit ? 'Guide-inspired' : 'Original'} land drill · Adjust targets for
+                        your spawn and opponent.
+                      </small>
+                    )}
+                  </div>
+                  {saved &&
+                    context.buildId &&
+                    context.buildId !== b.id &&
+                    builds.some((x) => x.id === context.buildId) && (
+                      <Btn secondary onClick={() => choose(context.buildId)}>
+                        Switch to requested build
+                      </Btn>
+                    )}
                   {saved && context.slotId && context.slotId !== d.slotId && (
                     <Btn secondary onClick={() => update({ slotId: context.slotId })}>
                       Link this attempt to the selected session
@@ -367,7 +433,12 @@ export default function BuildOrders({ go, context }) {
                   )}
                 </div>
                 <h2>{step?.text || 'Finish to see your timing report.'}</h2>
-                {step?.allocation && <Counts label="Target villagers" values={step.allocation} />}
+                {step?.allocation && (
+                  <Counts
+                    label={original ? 'Gathering target · excludes builders' : 'Target villagers'}
+                    values={step.allocation}
+                  />
+                )}
                 {next && (
                   <p className="muted">
                     Next · {next.time} · {next.text}
@@ -414,9 +485,13 @@ export default function BuildOrders({ go, context }) {
             </div>
           </div>
           <C
+            className="checklist-card"
             title="Step checklist"
             sub="Mark actions as you perform them. Each timestamp is recorded while the clock runs."
           >
+            {b.steps.some((x) => x.allocation) && (
+              <small>F food · W wood · G gold · S stone. Use the nearest available workers.</small>
+            )}
             {b.steps.map((x, i) => (
               <label
                 key={i}
@@ -431,6 +506,7 @@ export default function BuildOrders({ go, context }) {
                 <b>{x.time}</b>
                 <span>
                   {x.text} {d.marks[i] != null && ' · ' + fmt(d.marks[i])}
+                  {x.allocation && <small className="step-allocation">{splitText(x.allocation)}</small>}
                 </span>
               </label>
             ))}
@@ -441,29 +517,39 @@ export default function BuildOrders({ go, context }) {
             />
           </C>
         </div>
-        <div className="stack">
-          {record && <Report record={record} />}
-          <C title="Build library">
+        <div className="stack build-aside">
+          {record && report && <Report record={record} />}
+          <OpeningLibrary b={b} choose={choose} rec={rec} enemy={enemy} setEnemy={setEnemy} go={go} />
+          <OpeningBrief b={b} choose={choose} />
+          {record && !report && <Report record={record} />}
+          <C title="My builds">
             <div className="toolbar">
               <Btn
                 secondary
                 onClick={() => {
-                  X(null)
-                  T('')
+                  startEdit(null)
                 }}
               >
                 New build
               </Btn>
-              <Btn secondary onClick={() => X(b)}>
-                {b.id === 'template' ? 'Copy template' : 'Edit selected'}
+              <Btn secondary onClick={() => startEdit(b)}>
+                {original ? 'Customise a copy' : b.id === 'template' ? 'Copy template' : 'Edit selected'}
               </Btn>
-              {b.id !== 'template' && (
+              {!protectedBuild && (
                 <Btn
                   secondary
                   onClick={() => {
                     if (confirm('Remove this build and its active rehearsal? Timed results are kept.')) {
-                      change((x) => ({ ...clear(x), builds: x.builds.filter((y) => y.id !== b.id) }))
-                      I('template')
+                      change((x) => ({
+                        ...clear(x),
+                        favoriteBuilds: x.favoriteBuilds.filter((id) => id !== b.id),
+                        builds: x.builds.filter((y) => y.id !== b.id),
+                      }))
+                      window.speechSynthesis?.cancel()
+                      I(rec.build.id)
+                      M('')
+                      R('')
+                      T('Build removed')
                       X(null)
                       spoken.current = -1
                     }
@@ -473,15 +559,22 @@ export default function BuildOrders({ go, context }) {
                 </Btn>
               )}
             </div>
+            {edit && protectedBuild && (
+              <small>Editing a new copy. The original stays available for every rehearsal.</small>
+            )}
             <form
+              ref={editor}
               key={edit?.id || 'new'}
               onSubmit={(e) => {
                 try {
                   const v = form(e)
                   if (!v.title.trim()) throw Error('Enter a title')
                   const a = {
-                    ...edit,
-                    id: edit && edit.id !== 'template' ? edit.id : uid(),
+                    ...(edit && !protectedBuild ? edit : {}),
+                    ...(edit && protectedBuild && original
+                      ? { category: original.category, author: original.author }
+                      : {}),
+                    id: edit && !protectedBuild ? edit.id : uid(),
                     civ: s.civ,
                     title: v.title.trim(),
                     patch: v.patch.trim(),
@@ -492,16 +585,24 @@ export default function BuildOrders({ go, context }) {
                   change((x) => ({ ...clear(x), builds: [...x.builds.filter((y) => y.id !== a.id), a] }))
                   X(null)
                   I(a.id)
+                  R('')
                   spoken.current = -1
                   e.currentTarget.reset()
+                  window.speechSynthesis?.cancel()
                   T('Build saved')
+                  M('Build saved')
+                  window.scrollTo(0, 0)
                 } catch (e) {
                   T(e.message)
                 }
               }}
             >
               <Field label="Title">
-                <input name="title" required defaultValue={edit?.title} />
+                <input
+                  name="title"
+                  required
+                  defaultValue={edit && protectedBuild ? edit.title + ' (copy)' : edit?.title}
+                />
               </Field>
               <Grid>
                 <Field label="Patch">
@@ -532,7 +633,7 @@ export default function BuildOrders({ go, context }) {
                 wood, one on gold and none on stone.
               </small>
               <button>Save build</button>
-              {editMsg && <p role="status">{editMsg}</p>}
+              {editMsg && editMsg !== 'Build saved' && <p role="status">{editMsg}</p>}
             </form>
             <div className="toolbar">
               <button className="link" onClick={() => go('Guide library')}>

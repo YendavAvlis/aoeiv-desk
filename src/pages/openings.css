@@ -1,0 +1,312 @@
+.opening-kicker,
+.opening-library > .between > svg,
+.opening-star[aria-pressed='true'],
+.opening-brief p b {
+  color: var(--accent);
+}
+.opening-kicker {
+  display: block;
+  letter-spacing: 1.25px;
+  font-weight: 750;
+  text-transform: uppercase;
+  font-size: 10px;
+  margin-bottom: 4px;
+}
+.opening-list,
+.opening-favorites {
+  display: grid;
+  gap: 8px;
+}
+.opening-row,
+.build-picker {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+.build-picker select {
+  min-width: 0;
+  flex: 1;
+  font-size: 15px;
+  font-weight: 700;
+}
+.opening-row {
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding-right: 6px;
+  gap: 2px;
+  background: color-mix(in srgb, var(--bg) 40%, transparent);
+}
+.opening-row:hover {
+  border-color: var(--muted);
+}
+.opening-row.is-active {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 8%, var(--card));
+}
+button.opening-choice {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 11px;
+  align-items: center;
+  text-align: left;
+  background: none;
+  color: var(--text);
+  border: 0;
+  padding: 11px 6px 11px 11px;
+  min-width: 0;
+  flex: 1;
+  height: auto;
+}
+.opening-choice b,
+.opening-choice small {
+  display: block;
+  line-height: 1.45;
+}
+.opening-choice b {
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.opening-choice small,
+.opening-choice time {
+  font-size: 11px;
+  font-weight: 650;
+  color: var(--muted);
+}
+.opening-choice time {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.opening-choice em {
+  font-style: normal;
+  color: var(--good);
+  margin-left: 7px;
+}
+.opening-icon {
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  background: var(--card);
+  width: 36px;
+  height: 36px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.is-active .opening-icon {
+  background: var(--accent);
+  color: var(--ink);
+  border-color: transparent;
+}
+.opening-choice:hover,
+.opening-choice:active {
+  transform: none;
+  background: transparent;
+}
+.coach-note,
+.opening-brief > div:not(.between, .milestones) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  gap: 10px;
+}
+.opening-detail {
+  max-width: 100%;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.opening-detail[open] > :not(summary) {
+  display: block;
+  margin-bottom: 10px;
+  min-width: 0;
+}
+.opening-detail[open] > .grid {
+  display: grid;
+}
+.opening-detail[open] > button {
+  display: flex;
+}
+.opening-detail[open] > .field {
+  display: grid;
+}
+.opening-detail[open] > .tablewrap {
+  overflow: auto;
+  max-width: 100%;
+}
+.coach-note,
+.milestones {
+  border-radius: 10px;
+  background: var(--bg);
+  padding: 15px;
+}
+.coach-note p,
+.opening-brief p {
+  font-size: 13px;
+  line-height: 1.6;
+  margin: 0;
+}
+.opening-brief p b {
+  margin-right: 4px;
+}
+.milestones {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  text-align: center;
+  gap: 5px;
+}
+.milestones b {
+  display: block;
+  font-variant-numeric: tabular-nums;
+  color: var(--accent);
+  font-size: 21px;
+}
+.opening-detail summary {
+  font-size: 13px;
+  color: var(--accent);
+  font-weight: 700;
+}
+.opening-detail[open] > summary {
+  margin-bottom: 10px;
+}
+.opening-detail table {
+  font-size: 12px;
+}
+.opening-detail th,
+.opening-detail td {
+  white-space: normal;
+  min-width: 78px;
+  max-width: 190px;
+  vertical-align: top;
+  padding: 9px;
+  overflow-wrap: anywhere;
+}
+.step .step-allocation {
+  display: block;
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: 0.6px;
+}
+.opening-brief > div > progress {
+  margin: 0;
+}
+.buildgrid .stack {
+  align-content: start;
+}
+.build-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.build-status > a {
+  margin-left: auto;
+}
+.build-status .caution {
+  color: var(--accent);
+}
+.build-label {
+  display: grid;
+  gap: 9px;
+}
+.opening-library .link,
+.opening-brief .link {
+  text-align: left;
+  justify-self: start;
+}
+.guide-preview {
+  max-height: 16rem;
+  overflow: auto;
+  font-size: 13px;
+  line-height: 1.65;
+}
+.guide-preview p {
+  margin-bottom: 8px;
+}
+@media (max-width: 1050px) {
+  .buildgrid .stack.build-main,
+  .buildgrid .stack.build-aside {
+    display: contents;
+  }
+  .buildgrid .trainer {
+    order: -5;
+  }
+  .buildgrid .report-card {
+    order: -4;
+  }
+  .buildgrid .opening-library {
+    order: -3;
+  }
+  .buildgrid .checklist-card {
+    order: -2;
+  }
+  .buildgrid .opening-brief {
+    order: -1;
+  }
+}
+@media (max-width: 650px) {
+  .buildgrid .trainer:not(.immersive) .training-inner {
+    gap: 10px;
+  }
+  .buildgrid .trainer:not(.immersive) .targetbox {
+    padding: 13px;
+    gap: 8px;
+  }
+  .buildgrid .trainer:not(.immersive) .targetbox h2 {
+    font-size: 20px;
+  }
+  .buildgrid .trainer:not(.immersive) .bigclock {
+    font-size: 52px;
+  }
+  .buildgrid .opening-choice {
+    gap: 8px;
+    padding: 10px 5px 10px 8px;
+  }
+  .opening-choice time {
+    display: none;
+  }
+  .opening-choice b {
+    font-size: 13px;
+  }
+  .opening-icon {
+    width: 30px;
+    height: 32px;
+  }
+  .opening-row .iconbtn {
+    width: 34px;
+    min-height: 42px;
+  }
+  .opening-row {
+    padding-right: 3px;
+  }
+  .build-status > a {
+    margin-left: 0;
+  }
+  .milestones {
+    padding: 10px 4px;
+  }
+  .milestones small {
+    font-size: 10px;
+  }
+}
+.opening-library .opening-detail[open] > .field select {
+  min-width: 0;
+}
+.buildgrid .step span,
+.buildgrid .targetbox h2,
+.guide-preview,
+.opening-library .link {
+  overflow-wrap: anywhere;
+}
+@media (max-height: 820px) {
+  .buildgrid .trainer:not(.immersive) .training-inner {
+    gap: 9px;
+  }
+  .buildgrid .trainer:not(.immersive) .bigclock {
+    font-size: 54px;
+  }
+  .buildgrid .trainer:not(.immersive) .targetbox {
+    gap: 7px;
+    padding: 12px;
+  }
+}

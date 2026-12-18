@@ -1,3 +1,4 @@
+import { openingVersion } from '../openings'
 import React, { useState } from 'react'
 import changes from '../catalog/changes.json'
 import { codes, versions, dataVersion, notes, previous, tips, link } from '../reference'
@@ -109,6 +110,25 @@ export default function Patches({ go }) {
             <button>Set comparison patch</button>
           </form>
           <small>Tags are compared by version. Confirm each opening against your game.</small>
+          <div className="strategy-tile">
+            <b>
+              {scope === 'All' ? names.length * 5 : 5} built-in openings ·{' '}
+              {scope === 'All' ? 'all civilizations' : scope}
+            </b>
+            <small>
+              Reference data {openingVersion} · {compareTag(openingVersion, s.patch)}
+            </small>
+            <small>Drill timings are estimates. Check balance changes before practising.</small>
+            <button
+              className="link"
+              onClick={() => {
+                if (scope !== 'All' && scope !== s.civ) change((x) => ({ ...x, civ: scope }))
+                go('Build orders')
+              }}
+            >
+              Open {scope === 'All' ? s.civ : scope} builds →
+            </button>
+          </div>
           {builds.map((b) => (
             <div className="strategy-tile" key={b.id}>
               <b>

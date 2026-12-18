@@ -1,3 +1,4 @@
+import { presetFor, isPreset } from './openings.js'
 import { CIVS, SKILLS, DRILLS, DEFAULT_STEPS } from './data.js'
 
 const value = (x) => Number(x) || 0
@@ -197,6 +198,8 @@ export const v4Defaults = () => ({
   collapsed: ['Reference', 'Analysis'],
   voice: false,
   drafts: {},
+  favoriteBuilds: [],
+  openingLevel: 'Auto',
   weekDays: [0, 1, 2, 3, 4, 5, 6],
   weekMinutes: 15,
   patch: '17.1.12388',
@@ -301,9 +304,20 @@ export function validateV4(s) {
     'timings',
   )
   check(
+    ['Auto', 'Beginner', 'Intermediate', 'Advanced'].includes(s.openingLevel) &&
+      strings(s.favoriteBuilds) &&
+      new Set(s.favoriteBuilds).size === s.favoriteBuilds.length &&
+      s.favoriteBuilds.every(
+        (id) => s.builds.some((b) => b.id === id) || CIVS.some((c) => presetFor(c.name, id)),
+      ),
+    'opening preferences',
+  )
+  check(
     s.builds.every(
       (b) =>
-        ['patch', 'category', 'source'].every((k) => b[k] == null || text(b[k])) &&
+        !isPreset(b.id) &&
+        b.id !== 'template' &&
+        ['patch', 'category', 'source', 'author', 'guideId'].every((k) => b[k] == null || text(b[k])) &&
         b.steps.every((t) => t.allocation == null || vec(t.allocation)),
     ),
     'build details',
@@ -323,7 +337,10 @@ export function validateV4(s) {
           d.marks.length ===
             (d.buildId === 'template'
               ? DEFAULT_STEPS.length
-              : s.builds.find((b) => b.id === d.buildId && b.civ === name)?.steps.length) &&
+              : (
+                  presetFor(name, d.buildId) ||
+                  s.builds.find((b) => b.id === d.buildId && b.civ === name)
+                )?.steps.length) &&
           (!d.slotId || text(d.slotId)),
       ),
     'rehearsal',

@@ -316,7 +316,7 @@ function App() {
         <div className="sidefoot">
           <span className={'dot ' + (!online ? 'dim' : '')} />
           {online ? 'Online' : 'Offline'} · {cached ? 'Offline ready' : 'Local storage'}
-          <small>Training Desk &nbsp; v4.0</small>
+          <small>Training Desk &nbsp; v4.1</small>
         </div>
       </aside>
       {menu && <div className="overlay" onClick={() => M(false)} />}
@@ -397,7 +397,7 @@ function App() {
             <View go={go} context={route.context} install={install} quiz={Decisions} />
           </Suspense>
         </div>
-        <footer>Independent practice companion · Training Desk 4.0</footer>
+        <footer>Independent practice companion · Training Desk 4.1</footer>
       </main>
       <nav className="bottom" aria-label="Quick access">
         {['Command center', 'Build orders', 'Weekly plan', 'Match journal'].map((n) =>

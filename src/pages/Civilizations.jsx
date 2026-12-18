@@ -91,6 +91,16 @@ function Civilizations({ go }) {
             <Btn onClick={() => change((x) => ({ ...x, civ: c.name }))}>
               {s.civ === c.name ? 'Selected' : 'Train this civilization'}
             </Btn>
+            <Btn
+              secondary
+              aria-label={'Open builds for ' + c.name}
+              onClick={() => {
+                if (s.civ !== c.name) change((x) => ({ ...x, civ: c.name }))
+                go('Build orders')
+              }}
+            >
+              Open 5 build orders
+            </Btn>
           </C>
         ))}
       </Grid>

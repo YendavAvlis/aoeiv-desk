@@ -198,8 +198,8 @@ export const codes = Object.fromEntries(
       'SEN',
       'TUG',
       'JIN',
-      '',
-      '',
+      'SCO',
+      'VIK',
     ][i],
   ]),
 )

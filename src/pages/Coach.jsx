@@ -1,3 +1,4 @@
+import { recommend } from '../openingCoach'
 import React, { useState } from 'react'
 import { ArrowRight, Check, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useData, useChange, C, Grid, Field, Select, Btn, myCiv } from '../ui'
@@ -27,6 +28,7 @@ export function Coach({ go }) {
   const s = useData(),
     plan = coach(s, s.civ),
     focus = sessionFocus(s, day()),
+    opening = recommend(s, focus.enemy),
     opp = opponents(s, s.civ)
   const attempt = recent(s.attempts.filter((x) => x.civ === s.civ && x.timings))[0],
     miss = attempt && timingReport(attempt).miss
@@ -49,6 +51,26 @@ export function Coach({ go }) {
           <ArrowRight size={15} />
         </Btn>
       </div>
+      <C title={'Suggested opening · ' + opening.build.title}>
+        <small>
+          {s.civ} · {opening.skill} · {opening.map} · {opening.build.age} by {opening.build.feudal}
+        </small>
+        <p>
+          {opening.reason} {opening.note}
+        </p>
+        <Btn
+          secondary
+          onClick={() =>
+            go('Build orders', {
+              buildId: opening.build.id,
+              enemy: opening.rival,
+              slotId: focus.skill === 'Build order' ? focus.slotId : '',
+            })
+          }
+        >
+          Practise opening <ArrowRight size={15} />
+        </Btn>
+      </C>
       <Grid>
         <C title="How to measure success">
           <p>{focus.goal}</p>
